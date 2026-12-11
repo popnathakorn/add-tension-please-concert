@@ -1,0 +1,730 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ks{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ks h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.ks h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.ks h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.ks p{margin:0}
+.ks-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.ks-lede{font-size:var(--cds-font-size-body);max-width:72ch;line-height:1.55;margin-top:var(--cds-gap-sm)!important}
+.ks-lede b{font-variant-numeric:tabular-nums}
+.ks-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.ks-sec>p{max-width:72ch}
+.ks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-md)}
+.ks-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:var(--cds-gap-md)}
+.ks-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.ks-tile .ks-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2;display:inline-block;min-width:2ch}
+.ks-tile .ks-cmp{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
+.ks-good{color:var(--color-ok)}
+.ks-bad{color:var(--color-bad)}
+.ks-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ks-legend span{display:inline-flex;align-items:center;gap:6px}
+.ks-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.ks-chart{position:relative;min-height:120px}
+.ks-row{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:var(--cds-gap-sm);align-items:center;padding:3px 0}
+.ks-lab{font-size:var(--cds-font-size-caption);line-height:1.3;overflow-wrap:anywhere}
+.ks-bars{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ks-bar{display:grid;grid-template-columns:1fr 6.5em;align-items:center;gap:6px;cursor:default}
+.ks-track{height:10px;background:var(--cds-chart-grid);border-radius:2px;overflow:hidden}
+.ks-fill{height:100%;border-radius:2px}
+.ks-val{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ks-val small{color:var(--color-fg-muted);font-size:inherit}
+.ks-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);max-width:260px;z-index:5}
+.ks-err{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.ks-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:var(--cds-gap-xs);line-height:1.5}
+.ks-ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.ks-tablewrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.ks-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.ks-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:8px;border-bottom:1px solid var(--color-border-line);position:sticky;top:0;background:var(--color-panel)}
+.ks-table td{padding:8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.ks-table td.ks-q{white-space:pre-line;font-size:var(--cds-font-size-body);line-height:1.5;min-width:240px}
+.ks-table td.ks-nowrap{white-space:nowrap}
+.ks-pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.ks-pricegrid .ks-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;display:inline-block;min-width:2ch}
+.ks-orig{color:var(--color-fg-muted)}
+.ks-seg{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.ks-field{display:flex;flex-direction:column;gap:4px;max-width:340px}
+.ks-btn,.ks-chip{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:transparent;border:1px solid var(--color-border-line);border-radius:999px;padding:6px 12px;cursor:pointer;align-self:flex-end}
+.ks-btn:hover,.ks-chip:hover{border-color:var(--color-fg-muted)}
+.ks-chip.ks-on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.ks-presets{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);align-items:center}
+.ks-size{font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.ks-warn{color:var(--color-warn);font-size:var(--cds-font-size-caption)}
+.ks-matrix tbody tr{cursor:pointer}
+.ks-matrix tbody tr:hover td{background:var(--cds-chart-grid)}
+.ks-matrix tbody tr.ks-active td{font-weight:var(--cds-font-weight-medium)}
+.ks-matrix tbody tr.ks-active td:first-child{box-shadow:inset 3px 0 0 var(--color-ok)}
+.ks-matrix td.ks-num{font-variant-numeric:tabular-nums}
+.ks-table td.ks-qcol{min-width:120px;max-width:200px}
+.ks-qth{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:-4px 0 var(--cds-gap-sm)!important;line-height:1.4}
+@media print{.ks-tablewrap{max-height:none;overflow:visible}}
+</style>
+
+<div class="ks">
+
+<header id="summary">
+  <h1>What our audiences told us</h1>
+  <p class="ks-muted">Kangwan Singers · audience surveys from <b>Add Tension, Please!</b> and <b>Hope Hurt Heal</b> (both 2026, both free admission, different venues and repertoire)</p>
+  <p class="ks-lede">For the selected group, <b>Add Tension, Please!</b> averaged <b data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Overall impression" data-fmt="mean" class="dash-skeleton">—</b> out of 5 overall (<b data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Overall impression" data-fmt="signed" class="dash-skeleton">—</b> vs Hope Hurt Heal). Choral singing quality: <b data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Choral singing quality" data-fmt="mean" class="dash-skeleton">—</b> (<b data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Choral singing quality" data-fmt="signed" class="dash-skeleton">—</b>). Venue: <b data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Venue" data-fmt="mean" class="dash-skeleton">—</b> (<b data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Venue" data-fmt="signed" class="dash-skeleton">—</b>). Emotion and storytelling: <b data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Emotion and storytelling" data-fmt="mean" class="dash-skeleton">—</b> (<b data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Emotion and storytelling" data-fmt="signed" class="dash-skeleton">—</b>).</p>
+</header>
+
+<section id="segment" class="ks-card ks-seg" data-embeddable>
+  <h2>Choose an audience group</h2>
+  <p class="ks-muted">Every rating, chart and comment below recalculates for the people you pick. Combine filters to see an intersection, such as first-timers who don't sing in a choir.</p>
+  <div class="ks-ctl" style="margin-top:12px">
+    <label class="ks-field"><span class="ks-muted">Concert experience <span lang="th">(3. ท่านเคยเข้าชมคอนเสิร์ตประจำปีของ Kangwan Singers มาก่อนหรือไม่)</span></span>
+      <select class="dash-select" data-param="visit_seg" aria-label="Concert experience">
+        <option value="">Everyone</option>
+        <option value="First time">First time (ครั้งแรก)</option>
+        <option value="Returning">Been before (ครั้งที่ 2, ครั้งที่ 3, ครั้งที่ 4, มากกว่า 4 ครั้ง)</option>
+      </select></label>
+    <label class="ks-field"><span class="ks-muted">Sings in a choir <span lang="th">(4. ท่านเคยร้องเพลงประสานเสียงอยู่แล้วหรือไม่)</span></span>
+      <select class="dash-select" data-param="sings" aria-label="Sings in a choir">
+        <option value="">Everyone</option>
+        <option value="Sings in a choir">Sings in a choir (ร้อง)</option>
+        <option value="Does not sing">Does not sing (ไม่ได้ร้อง)</option>
+      </select></label>
+    <label class="ks-field"><span class="ks-muted">Age <span lang="th">(2. อายุของท่าน)</span></span>
+      <select class="dash-select" data-param="age" aria-label="Age">
+        <option value="">All ages</option>
+        <option value="20-29">20-29 (20 - 29 ปี)</option>
+        <option value="30+">30 and over (30 - 39 ปี, 40 - 49 ปี, 50 - 59 ปี, 60 ปีขึ้นไป)</option>
+      </select></label>
+    <button type="button" class="ks-btn" data-reset>Show everyone</button>
+  </div>
+  <div class="ks-presets">
+    <span class="ks-muted">Quick personas:</span>
+    <button type="button" class="ks-chip" data-visit="First time" data-sings="Does not sing">First-time non-singers</button>
+    <button type="button" class="ks-chip" data-visit="First time" data-sings="Sings in a choir">First-time choir singers</button>
+    <button type="button" class="ks-chip" data-visit="Returning" data-sings="Does not sing">Returning non-singers</button>
+    <button type="button" class="ks-chip" data-visit="Returning" data-sings="Sings in a choir">Returning choir singers</button>
+  </div>
+  <p class="ks-size">In this group: <b data-draw="val" data-source="segment_size" data-field="n" data-where="concert=AT" class="dash-skeleton">—</b> of <span data-draw="val" data-source="segment_size" data-field="total" data-where="concert=AT" class="dash-skeleton">—</span> Add Tension, Please! respondents and <b data-draw="val" data-source="segment_size" data-field="n" data-where="concert=HHH" class="dash-skeleton">—</b> of <span data-draw="val" data-source="segment_size" data-field="total" data-where="concert=HHH" class="dash-skeleton">—</span> Hope Hurt Heal respondents.</p>
+  <p class="ks-warn" data-segwarn hidden>Small group: with fewer than 10 people, one answer moves a percentage a lot. Read these numbers as hints, not findings.</p>
+  <p class="ks-warn" data-segnone hidden>Nobody from one of the concerts matches this group, so its bars are empty.</p>
+</section>
+
+<section id="personas" class="ks-sec">
+  <div>
+    <h2>Persona snapshot</h2>
+    <p class="ks-muted">Average scores out of 5 for each mix of concert experience and choir singing, across all respondents (the filters above don't change this table). Click a row to filter the whole page to that persona.</p>
+  </div>
+  <div class="ks-card" id="persona-card" data-embeddable>
+    <div class="ks-tablewrap" style="max-height:none">
+      <table class="ks-table ks-matrix" data-source="persona_matrix" data-row-key="persona,concert">
+        <thead><tr><th data-field="persona">Persona</th><th data-field="concert">Concert</th><th data-field="n">People</th><th data-field="overall">Overall <span class="ks-orig" lang="th">(ความประทับใจของท่านโดยรวมต่อคอนเสิร์ต)</span></th><th data-field="singing">Singing <span class="ks-orig" lang="th">(คุณภาพการขับร้องประสานเสียง)</span></th><th data-field="emotion">Storytelling <span class="ks-orig" lang="th">(การถ่ายทอดอารมณ์และเรื่องราว)</span></th><th data-field="venue">Venue <span class="ks-orig" lang="th">(สถานที่จัดแสดง)</span></th></tr></thead>
+        <tbody data-draw="personas"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="headline" class="ks-tiles">
+  <div class="ks-card ks-tile" id="tile-responses" data-embeddable>
+    <h3>Responses in this group</h3>
+    <span class="ks-big dash-skeleton" data-draw="val" data-source="ratings" data-field="n" data-where="concert=AT&amp;aspect=Overall impression">—</span>
+    <p class="ks-cmp">Add Tension, Please! · Hope Hurt Heal had <span data-draw="val" data-source="ratings" data-field="n" data-where="concert=HHH&amp;aspect=Overall impression" class="dash-skeleton">—</span></p>
+  </div>
+  <div class="ks-card ks-tile" id="tile-overall" data-embeddable>
+    <h3>Overall impression</h3><p class="ks-qth" lang="th">(5. ความประทับใจของท่านโดยรวมต่อคอนเสิร์ต)</p>
+    <span class="ks-big dash-skeleton" data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Overall impression" data-fmt="mean">—</span>
+    <p class="ks-cmp"><span data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Overall impression" data-fmt="signed" class="dash-skeleton">—</span> vs Hope Hurt Heal (<span data-draw="val" data-source="ratings" data-field="mean" data-where="concert=HHH&amp;aspect=Overall impression" data-fmt="mean" class="dash-skeleton">—</span>)</p>
+  </div>
+  <div class="ks-card ks-tile" id="tile-singing" data-embeddable>
+    <h3>Choral singing quality</h3><p class="ks-qth" lang="th">(6. คุณภาพการขับร้องประสานเสียง)</p>
+    <span class="ks-big dash-skeleton" data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Choral singing quality" data-fmt="mean">—</span>
+    <p class="ks-cmp"><span data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Choral singing quality" data-fmt="signed" class="dash-skeleton">—</span> vs Hope Hurt Heal (<span data-draw="val" data-source="ratings" data-field="mean" data-where="concert=HHH&amp;aspect=Choral singing quality" data-fmt="mean" class="dash-skeleton">—</span>)</p>
+  </div>
+  <div class="ks-card ks-tile" id="tile-venue" data-embeddable>
+    <h3>Venue</h3><p class="ks-qth" lang="th">(9. สถานที่จัดแสดง)</p>
+    <span class="ks-big dash-skeleton" data-draw="val" data-source="ratings" data-field="mean" data-where="concert=AT&amp;aspect=Venue" data-fmt="mean">—</span>
+    <p class="ks-cmp"><span data-draw="val" data-source="rating_change" data-field="change" data-where="aspect=Venue" data-fmt="signed" class="dash-skeleton">—</span> vs Hope Hurt Heal (<span data-draw="val" data-source="ratings" data-field="mean" data-where="concert=HHH&amp;aspect=Venue" data-fmt="mean" class="dash-skeleton">—</span>)</p>
+  </div>
+</section>
+
+<section id="ratings" class="ks-sec">
+  <div>
+    <h2>Ratings by aspect</h2>
+    <p class="ks-muted">Average score out of 5 (questions 5–10, each rated 1–5). Hover a bar for how many people gave the top score.</p>
+  </div>
+  <div class="ks-card" id="ratings-card" data-embeddable data-source="ratings">
+    <div class="ks-legend"><span><i data-swatch="AT"></i>Add Tension, Please!</span><span><i data-swatch="HHH"></i>Hope Hurt Heal</span></div>
+    <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="ratings" data-keys="AT,HHH" data-label="aspect" data-value="mean" data-max="5" role="img" aria-label="Average rating per aspect for both concerts"></div>
+  </div>
+</section>
+
+<section id="audience" class="ks-sec">
+  <div>
+    <h2>Who came</h2>
+    <p class="ks-muted">Share of each concert's respondents in the selected group. Across everyone, both audiences were mostly in their twenties, about half were first-timers, and about half sing in a choir themselves.</p>
+    <div class="ks-legend"><span><i data-swatch="AT"></i>Add Tension, Please!</span><span><i data-swatch="HHH"></i>Hope Hurt Heal</span></div>
+  </div>
+  <div class="ks-grid">
+    <div class="ks-card" id="aud-age" data-embeddable data-source="counts"><h3>Age</h3><p class="ks-qth" lang="th">(2. อายุของท่าน)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=age" data-keys="AT,HHH" role="img" aria-label="Age groups by concert"></div></div>
+    <div class="ks-card" id="aud-gender" data-embeddable data-source="counts"><h3>Gender</h3><p class="ks-qth" lang="th">(1. เพศของท่าน)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=gender" data-keys="AT,HHH" role="img" aria-label="Gender by concert"></div></div>
+    <div class="ks-card" id="aud-visits" data-embeddable data-source="counts"><h3>How many Kangwan concerts they've seen</h3><p class="ks-qth" lang="th">(3. ท่านเคยเข้าชมคอนเสิร์ตประจำปีของ Kangwan Singers มาก่อนหรือไม่)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=visits" data-keys="AT,HHH" role="img" aria-label="Number of Kangwan concerts attended, by concert"></div></div>
+    <div class="ks-card" id="aud-sings" data-embeddable data-source="counts"><h3>Sing in a choir themselves</h3><p class="ks-qth" lang="th">(4. ท่านเคยร้องเพลงประสานเสียงอยู่แล้วหรือไม่)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=sings" data-keys="AT,HHH" role="img" aria-label="Choir singers among the audience, by concert"></div></div>
+  </div>
+</section>
+
+<section id="songs" class="ks-sec">
+  <div>
+    <h2>Favourite songs and performances</h2>
+    <p class="ks-muted">The setlists were different, so each concert is shown on its own. Across everyone, Into the New World topped Add Tension, Please! and was in the top three at Hope Hurt Heal, where เจ้านายคะ and Zoo led.</p>
+  </div>
+  <div class="ks-grid">
+    <div class="ks-card" id="best-at" data-embeddable data-source="counts"><h3>Most impressive performance · Add Tension, Please!</h3><p class="ks-qth" lang="th">(12. การแสดงไหนที่ท่านประทับใจที่สุด)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=best_perf" data-keys="AT" role="img" aria-label="Most impressive performance at Add Tension, Please!"></div></div>
+    <div class="ks-card" id="best-hhh" data-embeddable data-source="counts"><h3>Most impressive performance · Hope Hurt Heal</h3><p class="ks-qth" lang="th">(12. การแสดงไหนที่ท่านประทับใจที่สุด)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=best_perf" data-keys="HHH" role="img" aria-label="Most impressive performance at Hope Hurt Heal"></div></div>
+    <div class="ks-card" id="fav-at" data-embeddable data-source="counts"><h3>Favourite song · Add Tension, Please!</h3><p class="ks-qth" lang="th">(11. เพลงที่ท่านชอบที่สุด)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=fav_song" data-keys="AT" role="img" aria-label="Favourite song at Add Tension, Please!"></div></div>
+    <div class="ks-card" id="fav-hhh" data-embeddable data-source="counts"><h3>Favourite song · Hope Hurt Heal</h3><p class="ks-qth" lang="th">(11. เพลงที่ท่านชอบที่สุด)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=fav_song" data-keys="HHH" role="img" aria-label="Favourite song at Hope Hurt Heal"></div></div>
+  </div>
+</section>
+
+<section id="tastes" class="ks-sec">
+  <div>
+    <h2>What audiences come for</h2>
+    <p class="ks-muted">Share of respondents who picked each option (people could pick several).</p>
+    <div class="ks-legend"><span><i data-swatch="AT"></i>Add Tension, Please!</span><span><i data-swatch="HHH"></i>Hope Hurt Heal</span></div>
+  </div>
+  <div class="ks-grid">
+    <div class="ks-card" id="expect" data-embeddable data-source="counts"><h3>What they expect from a choir concert (up to 3)</h3><p class="ks-qth" lang="th">(13. เมื่อท่านเข้าชมคอนเสิร์ตประสานเสียง ท่านคาดหวังสิ่งใดมากที่สุด (เลือกได้ไม่เกิน 3 ข้อ))</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=expect" data-keys="AT,HHH" role="img" aria-label="Expectations of a choir concert by concert"></div></div>
+    <div class="ks-card" id="genres" data-embeddable data-source="counts"><h3>Kinds of choral music they want to hear</h3><p class="ks-qth" lang="th">(14. ท่านชอบ/อยากฟังเพลงร้องประสานเสียงประเภทไหนเป็นพิเศษ (ตอบได้มากกว่า 1 ข้อ))</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=genre" data-keys="AT,HHH" data-sort="value" role="img" aria-label="Preferred kinds of choral music by concert"></div></div>
+  </div>
+</section>
+
+<section id="planning" class="ks-sec">
+  <div>
+    <h2>Planning the next concert</h2>
+    <p class="ks-muted">These questions were only asked at Add Tension, Please!</p>
+  </div>
+  <div class="ks-grid">
+    <div class="ks-card" id="price" data-embeddable data-source="price_summary price_buckets">
+      <h3>What a ticket should cost (THB)</h3><p class="ks-qth" lang="th">(19. ในความคิดเห็นของท่าน ราคาบัตรเข้าชมที่เหมาะสมสำหรับคอนเสิร์ตขับร้องประสานเสียงที่มีรูปแบบและคุณภาพใกล้เคียงกับการแสดงในวันนี้ ควรอยู่ที่เท่าใดต่อที่นั่ง (บาท)?)</p>
+      <div class="ks-pricegrid">
+        <div><span class="ks-big dash-skeleton" data-draw="val" data-source="price_summary" data-field="median" data-row="0">—</span><p class="ks-muted">median answer</p></div>
+        <div><span class="ks-big dash-skeleton" data-draw="val" data-source="price_summary" data-field="used" data-row="0">—</span><p class="ks-muted">people named a price</p></div>
+      </div>
+      <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="price_buckets" data-label="bucket" role="img" aria-label="Fair ticket price answers grouped into ranges"></div>
+      <p class="ks-muted" style="margin-top:8px">A range counts as its midpoint. Answers of 2,000 THB and up, and "don't know", are left out.</p>
+    </div>
+    <div class="ks-card" id="pay" data-embeddable data-source="counts">
+      <h3>Would charging for tickets affect their decision?</h3><p class="ks-qth" lang="th">(18. ในมุมมองของท่าน หากในอนาคต Kangwan Singers มีการเก็บค่าเข้าชมคอนเสิร์ต จะมีผลต่อการตัดสินใจเข้าชมของท่านหรือไม่?)</p>
+      <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=pay_effect" data-keys="AT" style="min-height:60px" role="img" aria-label="Whether a ticket charge would affect the decision to attend"></div>
+      <h3 style="margin-top:16px">Still interested if the venue is hard to reach by BTS/MRT…</h3><p class="ks-qth" lang="th">(20. หากในอนาคต Kangwan Singers จัดคอนเสิร์ต ณ สถานที่ที่ไม่สามารถเดินทางด้วยรถไฟฟ้า BTS หรือ MRT ได้โดยสะดวก ท่านยังมีความสนใจที่จะเข้าชมคอนเสิร์ตหรือไม่ ภายใต้เงื่อนไขต่อไปนี้?)</p>
+      <p class="ks-muted">…and the concert is free <span lang="th">(คอนเสิร์ตเข้าชมฟรี)</span></p>
+      <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=offtransit_free" data-keys="AT" style="min-height:60px" role="img" aria-label="Interest in a free concert away from BTS or MRT"></div>
+      <p class="ks-muted" style="margin-top:8px">…and tickets cost money <span lang="th">(คอนเสิร์ตที่มีการเก็บค่าเข้าชม)</span></p>
+      <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=offtransit_paid" data-keys="AT" style="min-height:60px" role="img" aria-label="Interest in a paid concert away from BTS or MRT"></div>
+    </div>
+    <div class="ks-card" id="factors" data-embeddable data-source="counts"><h3>What decides whether they come (up to 3)</h3><p class="ks-qth" lang="th">(21. ปัจจัยใดมีผลต่อการตัดสินใจเข้าชมคอนเสิร์ตของ Kangwan Singers ในอนาคตมากที่สุด? (เลือกได้ไม่เกิน 3 ข้อ))</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=factors" data-keys="AT" role="img" aria-label="Factors in deciding to attend"></div></div>
+    <div class="ks-card" id="when" data-embeddable data-source="counts">
+      <h3>Best days</h3><p class="ks-qth" lang="th">(22. โดยทั่วไป ท่านสะดวกเข้าชมคอนเสิร์ตในวันใดบ้าง? (สามารถเลือกได้มากกว่า 1 ข้อ))</p>
+      <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=days" data-keys="AT" style="min-height:90px" role="img" aria-label="Convenient days to attend"></div>
+      <h3 style="margin-top:16px">Best start time</h3><p class="ks-qth" lang="th">(23. ในความคิดเห็นของท่าน ช่วงเวลาใดเหมาะสมสำหรับการเริ่มแสดงคอนเสิร์ตขับร้องประสานเสียง? (สามารถเลือกได้มากกว่า 1 ข้อ))</p>
+      <div class="ks-chart dash-skeleton" data-draw="bars" data-ds="counts" data-filter="section=times" data-keys="AT" role="img" aria-label="Preferred concert start times"></div>
+    </div>
+  </div>
+</section>
+
+<section id="voices" class="ks-sec">
+  <div>
+    <h2>In their own words</h2>
+    <p class="ks-muted">Written comments, tagged by theme. Bars show the share of each concert's comments on that question. Themes are our own grouping, so they have no original wording; the comments themselves are shown exactly as written.</p>
+    <div class="ks-legend"><span><i data-swatch="AT"></i>Add Tension, Please!</span><span><i data-swatch="HHH"></i>Hope Hurt Heal</span></div>
+  </div>
+  <div class="ks-grid">
+    <div class="ks-card" id="themes-improve" data-embeddable data-source="themes"><h3>What to improve</h3><p class="ks-qth" lang="th">(16. สิ่งที่ท่านคิดว่าควรปรับปรุงคืออะไร)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="themes" data-filter="question=improve" data-keys="AT,HHH" data-label="theme" data-sort="value" role="img" aria-label="Themes of improvement comments by concert"></div></div>
+    <div class="ks-card" id="themes-future" data-embeddable data-source="themes"><h3>What they want to see next</h3><p class="ks-qth" lang="th">(17. มีสิ่งใดที่ท่านอยากเห็นจาก Kangwan Singers ในอนาคตหรือไม่)</p><div class="ks-chart dash-skeleton" data-draw="bars" data-ds="themes" data-filter="question=future" data-keys="AT,HHH" data-label="theme" data-sort="value" role="img" aria-label="Themes of wishes for future concerts by concert"></div></div>
+  </div>
+
+  <div class="ks-card ks-quotes" id="quotes" data-embeddable>
+    <h3>Original comments</h3>
+    <div class="ks-ctl">
+      <select class="dash-select" data-ctl="question" aria-label="Question">
+        <option value="improve" selected>What to improve (สิ่งที่ท่านคิดว่าควรปรับปรุงคืออะไร)</option>
+        <option value="future">What they want next (มีสิ่งใดที่ท่านอยากเห็นจาก Kangwan Singers ในอนาคตหรือไม่)</option>
+        <option value="liked">What they liked most (สิ่งที่ท่านชื่นชอบมากที่สุดในคอนเสิร์ตครั้งนี้คืออะไร)</option>
+        <option value="message">Messages to the choir (มีข้อความใดที่อยากฝากถึงสมาชิก Kangwan Singers หรือทีมงานหรือไม่)</option>
+        <option value="all">All questions</option>
+      </select>
+      <select class="dash-select" data-ctl="concert" aria-label="Concert">
+        <option value="all" selected>Both concerts</option>
+        <option value="AT">Add Tension, Please!</option>
+        <option value="HHH">Hope Hurt Heal</option>
+      </select>
+      <select class="dash-select" data-ctl="theme" aria-label="Theme">
+        <option value="all" selected>All themes</option>
+        <option>Singing and ensemble</option>
+        <option>Programme and story</option>
+        <option>Staging and visuals</option>
+        <option>Venue and sound</option>
+        <option>Seating and sightlines</option>
+        <option>Booking and logistics</option>
+        <option>Concert length</option>
+        <option>Promotion</option>
+        <option>Repertoire ideas</option>
+        <option>Bigger choir</option>
+        <option>More concerts</option>
+        <option>Production and staging</option>
+        <option>Singing quality</option>
+        <option>Competitions</option>
+        <option>Audience interaction</option>
+        <option>General support</option>
+      </select>
+      <span class="ks-muted" data-draw="quotecount"></span>
+    </div>
+    <div class="ks-tablewrap" style="margin-top:12px">
+      <table class="ks-table" data-source="quotes" data-row-key="id">
+        <thead><tr><th data-field="concert">Concert</th><th data-field="question">Question</th><th data-field="theme">Theme</th><th data-field="quote">Comment</th></tr></thead>
+        <tbody data-draw="quotes"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="for-members" class="ks-sec">
+  <div><h2>What this means for us</h2><p class="ks-muted">Based on all respondents; the audience group filters don't change these notes.</p></div>
+  <div class="ks-grid">
+    <div class="ks-card">
+      <h3>Keep doing</h3>
+      <ul class="ks-list">
+        <li>Our singing holds up: singing quality is the one rating that barely moved, and several people said we sounded fuller and more together than before.</li>
+        <li>Joy on stage. Audiences keep mentioning happy faces, energy and singing while moving.</li>
+        <li>Familiar songs in choral arrangements. Into the New World and เจ้านายคะ were standouts at both concerts, and pop, T-Pop and musical theatre are high on the wish list.</li>
+      </ul>
+    </div>
+    <div class="ks-card">
+      <h3>Work on as singers</h3>
+      <ul class="ks-list">
+        <li>Blend and balance between sections: alto was hard to hear, and some lines didn't sound together.</li>
+        <li>Phrasing: give each phrase a direction and stress the strong syllables, especially in Latin and English.</li>
+        <li>Movement: agree on a shared range of movement so some singers aren't free while others look stiff.</li>
+      </ul>
+    </div>
+    <div class="ks-card">
+      <h3>For the next show</h3>
+      <ul class="ks-list">
+        <li>Tell one story from start to finish. Hope Hurt Heal's theme was praised; this time a few people found the programme hard to follow as one story.</li>
+        <li>Check the room before booking it: acoustics, stepped or staggered seating so people can see, and a backdrop that doesn't backlight the choir.</li>
+        <li>Make booking clear (time and channel announced in advance) and start on time.</li>
+        <li>Weekend afternoons fit most people. If we start charging, price and travel will matter much more.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<details class="ks-card" id="notes">
+  <summary>About this data</summary>
+  <ul class="ks-list" style="margin-top:8px">
+    <li>Sources: the Google Form response sheets for each concert. Ratings are 1–5 scales; "share" means share of that concert's respondents.</li>
+    <li>Hope Hurt Heal and Add Tension, Please! had different venues and setlists, and both were free, so differences can come from the venue and repertoire as much as from the performance.</li>
+    <li>Audience groups: "Been before" means anyone who answered 2nd time or more. Each comment is linked to the person who wrote it, so comments follow the filters too.</li>
+    <li>Comment themes were tagged by hand. Blank answers, "-" and "nothing" are left out. Comments are shown exactly as written.</li>
+  </ul>
+</details>
+
+</div>
+
+<script>
+window.KS = {
+  names: {AT: 'Add Tension, Please!', HHH: 'Hope Hurt Heal'},
+  qnames: {liked: 'Liked most (สิ่งที่ท่านชื่นชอบมากที่สุดในคอนเสิร์ตครั้งนี้คืออะไร)', improve: 'To improve (สิ่งที่ท่านคิดว่าควรปรับปรุงคืออะไร)', future: 'Want next (มีสิ่งใดที่ท่านอยากเห็นจาก Kangwan Singers ในอนาคตหรือไม่)', message: 'Message (มีข้อความใดที่อยากฝากถึงสมาชิก Kangwan Singers หรือทีมงานหรือไม่)'},
+  color: (k) => (k === 'HHH' ? dash.colors[1] : dash.colors[0]),
+  enc: (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D'),
+  parseKV: (s) => Object.fromEntries((s || '').split('&').filter(Boolean).map((p) => {
+    const i = p.indexOf('=');
+    return [decodeURIComponent(p.slice(0, i)), decodeURIComponent(p.slice(i + 1))];
+  })),
+  match: (r, kv) => Object.entries(kv).every(([k, v]) => String(r[k]) === v),
+  inSeg: (r, p) => (!p.visit_seg || r.visit_seg === p.visit_seg)
+    && (!p.sings || r.sings === p.sings)
+    && (!p.age || (p.age === '30+' ? (!!r.age && r.age !== '20-29') : r.age === p.age)),
+  fmt: (v, f) => {
+    if (v == null || v === '' || Number.isNaN(+v)) return '—';
+    if (f === 'mean') return (+v).toFixed(2);
+    if (f === 'pct') return (+v).toFixed(0) + '%';
+    if (f === 'signed') return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(+v).toFixed(2);
+    return d3.format(',')(+v);
+  },
+  msg: (status) => {
+    const p = document.createElement('p');
+    p.className = 'ks-err';
+    p.textContent = status === 'error' ? 'This chart couldn’t load its data.' : '—';
+    return p;
+  },
+};
+document.querySelectorAll('[data-swatch]').forEach((e) => { e.style.background = KS.color(e.dataset.swatch); });
+</script>
+
+<script>
+dash.calc('ratings', {
+  title: 'Ratings by aspect (selected group)',
+  description: 'Average 1–5 score per aspect for respondents in the selected audience group.',
+  inputs: ['responses', 'labels'],
+  fn: (responses, labels) => {
+    const p = dash.params();
+    const keys = ['overall', 'singing', 'emotion', 'programme', 'venue', 'value'];
+    const aspects = labels.filter((l) => l.section === 'aspect').sort((a, b) => a.order - b.order);
+    const rows = [];
+    ['AT', 'HHH'].forEach((concert) => {
+      const rs = responses.filter((r) => r.concert === concert && KS.inSeg(r, p));
+      if (!rs.length) return;
+      aspects.forEach((a, i) => {
+        const v = rs.map((r) => +r[keys[i]]).filter((x) => x > 0);
+        const d = [1, 2, 3, 4, 5].map((s) => v.filter((x) => x === s).length);
+        rows.push({concert, aspect: a.option, original: a.original, order: +a.order,
+          mean: Math.round(100 * d3.mean(v)) / 100, n: v.length,
+          r1: d[0], r2: d[1], r3: d[2], r4: d[3], r5: d[4], pct_top: Math.round(1000 * d[4] / v.length) / 10});
+      });
+    });
+    return rows;
+  },
+});
+dash.calc('counts', {
+  title: 'Answer counts (selected group)',
+  description: 'How many respondents in the selected audience group picked each option, and their share of that group.',
+  inputs: ['responses', 'labels'],
+  fn: (responses, labels) => {
+    const p = dash.params();
+    const atOnly = new Set(['pay_effect', 'offtransit_free', 'offtransit_paid', 'factors', 'days', 'times']);
+    const multi = new Set(['expect', 'genre', 'factors', 'days', 'times']);
+    const rows = [];
+    ['AT', 'HHH'].forEach((concert) => {
+      const rs = responses.filter((r) => r.concert === concert && KS.inSeg(r, p));
+      const n = rs.length;
+      const pct = (c) => (n ? Math.round(1000 * c / n) / 10 : 0);
+      const has = (r, sec, opt) => (multi.has(sec) ? String(r[sec] || '').split('|').includes(opt) : r[sec] === opt);
+      labels.filter((l) => l.section !== 'aspect' && (concert === 'AT' || !atOnly.has(l.section))).forEach((l) => {
+        const c = rs.filter((r) => has(r, l.section, l.option)).length;
+        rows.push({concert, section: l.section, option: l.option, original: l.original, order: +l.order, count: c, n, pct: pct(c)});
+      });
+      ['fav_song', 'best_perf'].forEach((sec) => {
+        d3.rollups(rs.filter((r) => r[sec]), (v) => v.length, (r) => r[sec])
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([option, c], order) => rows.push({concert, section: sec, option, order, count: c, n, pct: pct(c)}));
+      });
+    });
+    return rows;
+  },
+});
+dash.calc('segment_size', {
+  title: 'Respondents in the selected group',
+  description: 'How many respondents of each concert match the audience group filters.',
+  inputs: ['responses'],
+  fn: (responses) => {
+    const p = dash.params();
+    return ['AT', 'HHH'].map((concert) => {
+      const all = responses.filter((r) => r.concert === concert);
+      return {concert, n: all.filter((r) => KS.inSeg(r, p)).length, total: all.length};
+    });
+  },
+});
+dash.calc('persona_matrix', {
+  title: 'Persona snapshot',
+  description: 'Average scores for each mix of first-time/returning and choir singer/non-singer, across all respondents (filters not applied).',
+  inputs: ['responses'],
+  fn: (responses) => {
+    const personas = [
+      ['First time', 'Does not sing', 'First-time non-singers'],
+      ['First time', 'Sings in a choir', 'First-time choir singers'],
+      ['Returning', 'Does not sing', 'Returning non-singers'],
+      ['Returning', 'Sings in a choir', 'Returning choir singers'],
+    ];
+    const rows = [];
+    personas.forEach(([visit_seg, sings, persona]) => ['AT', 'HHH'].forEach((concert) => {
+      const rs = responses.filter((r) => r.concert === concert && r.visit_seg === visit_seg && r.sings === sings);
+      const m = (k) => (rs.length ? Math.round(100 * d3.mean(rs, (r) => +r[k])) / 100 : null);
+      rows.push({persona, visit_seg, sings, concert, n: rs.length,
+        overall: m('overall'), singing: m('singing'), emotion: m('emotion'), venue: m('venue')});
+    }));
+    return rows;
+  },
+});
+dash.calc('rating_change', {
+  title: 'Rating change vs Hope Hurt Heal',
+  description: 'Average score at Add Tension, Please! minus the average at Hope Hurt Heal, for each aspect.',
+  inputs: ['ratings'],
+  fn: (ratings) => {
+    const by = {};
+    ratings.forEach((r) => { (by[r.aspect] = by[r.aspect] || {aspect: r.aspect, order: +r.order})[r.concert] = +r.mean; });
+    return Object.values(by).sort((a, b) => a.order - b.order)
+      .map((r) => ({aspect: r.aspect, at: r.AT, hhh: r.HHH, change: Math.round((r.AT - r.HHH) * 100) / 100}));
+  },
+});
+dash.calc('themes', {
+  title: 'Comment themes',
+  description: 'Written comments per theme, as a share of that concert\'s comments on the question.',
+  inputs: ['quotes'],
+  fn: (quotes) => {
+    const p = dash.params();
+    const tagged = quotes.filter((q) => q.theme && KS.inSeg(q, p));
+    const tot = d3.rollup(tagged, (v) => v.length, (q) => q.question, (q) => q.concert);
+    const cnt = d3.rollups(tagged, (v) => v.length, (q) => q.question, (q) => q.concert, (q) => q.theme);
+    const rows = [];
+    cnt.forEach(([question, cs]) => cs.forEach(([concert, ts]) => ts.forEach(([theme, count]) => {
+      const n = tot.get(question).get(concert);
+      rows.push({question, concert, theme, count, n, pct: Math.round(1000 * count / n) / 10});
+    })));
+    return rows;
+  },
+});
+dash.calc('price_summary', {
+  title: 'Fair ticket price summary',
+  description: 'Median of the ticket prices people named, counting a range as its midpoint.',
+  inputs: ['responses'],
+  fn: (responses) => {
+    const p = dash.params();
+    const v = responses.filter((r) => r.concert === 'AT' && KS.inSeg(r, p) && r.price_value != null && r.price_value !== '').map((r) => +r.price_value);
+    return [{median: v.length ? d3.median(v) : null, mean: v.length ? Math.round(d3.mean(v)) : null, used: v.length}];
+  },
+});
+dash.calc('price_buckets', {
+  title: 'Fair ticket price ranges',
+  description: 'How many usable price answers fall in each range.',
+  inputs: ['responses'],
+  fn: (responses) => {
+    const p = dash.params();
+    const used = responses.filter((r) => r.concert === 'AT' && KS.inSeg(r, p) && r.price_value != null && r.price_value !== '');
+    return ['Up to 150', '151-250', '251-350', '351-500', 'Over 500'].map((bucket, order) => {
+      const count = used.filter((r) => r.price_bucket === bucket).length;
+      return {bucket, order, count, n: used.length, pct: used.length ? Math.round(1000 * count / used.length) / 10 : 0};
+    });
+  },
+});
+</script>
+
+<script>
+dash.draw('val', (el) => {
+  const d = dash.data(el.dataset.source);
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+  const r = el.dataset.where ? d.data.find((x) => KS.match(x, KS.parseKV(el.dataset.where))) : d.data[+(el.dataset.row || 0)];
+  if (!r) { el.textContent = '—'; return; }
+  const v = r[el.dataset.field];
+  el.textContent = KS.fmt(v, el.dataset.fmt);
+  if (el.dataset.fmt === 'signed') {
+    el.classList.toggle('ks-bad', +v <= -0.1);
+    el.classList.toggle('ks-good', +v >= 0.1);
+  }
+});
+
+dash.draw('bars', (el) => {
+  const ds = el.dataset.ds;
+  const d = dash.data(ds);
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.replaceChildren(KS.msg(d.status)); return; }
+  const filt = KS.parseKV(el.dataset.filter);
+  const keys = el.dataset.keys ? el.dataset.keys.split(',') : [''];
+  const lab = el.dataset.label || 'option';
+  const val = el.dataset.value || 'pct';
+  const rows = d.data.filter((r) => KS.match(r, filt) && (!keys[0] || keys.includes(r.concert)));
+  const groups = new Map();
+  rows.forEach((r) => {
+    if (!groups.has(r[lab])) groups.set(r[lab], {label: r[lab], original: r.original, order: r.order != null ? +r.order : 0, tot: 0, by: {}});
+    const g = groups.get(r[lab]);
+    g.by[keys[0] ? r.concert : ''] = r;
+    g.tot += +r[val] || 0;
+  });
+  let list = [...groups.values()];
+  if (el.dataset.sort === 'value') list.sort((a, b) => b.tot - a.tot); else list.sort((a, b) => a.order - b.order);
+  const max = +el.dataset.max || d3.max(rows, (r) => +r[val]) || 1;
+  const tip = document.createElement('div');
+  tip.className = 'ks-tip';
+  tip.hidden = true;
+  const out = list.map((g) => {
+    const row = document.createElement('div');
+    row.className = 'ks-row';
+    const L = document.createElement('div');
+    L.className = 'ks-lab';
+    L.textContent = g.label;
+    if (/[฀-๿]/.test(g.label)) L.lang = 'th';
+    if (g.original && g.original !== g.label) {
+      const o = document.createElement('span');
+      o.className = 'ks-orig';
+      o.lang = 'th';
+      o.textContent = ' (' + g.original + ')';
+      L.append(o);
+    }
+    const bars = document.createElement('div');
+    bars.className = 'ks-bars';
+    keys.forEach((k) => {
+      const r = g.by[k];
+      const v = r ? +r[val] : 0;
+      const bar = document.createElement('div');
+      bar.className = 'ks-bar';
+      const track = document.createElement('div');
+      track.className = 'ks-track';
+      const fill = document.createElement('div');
+      fill.className = 'ks-fill';
+      fill.style.width = Math.max(0, Math.min(100, (100 * v) / max)) + '%';
+      fill.style.background = KS.color(k || 'AT');
+      track.append(fill);
+      const vs = document.createElement('span');
+      vs.className = 'ks-val';
+      const num = document.createElement('span');
+      num.textContent = !r ? '—' : val === 'mean' ? KS.fmt(v, 'mean') : val === 'pct' ? KS.fmt(v, 'pct') : KS.fmt(v);
+      if (r) {
+        const w = Object.entries(filt).map(([a, b]) => a + '=' + KS.enc(b));
+        if (k) w.push('concert=' + KS.enc(k));
+        w.push(lab + '=' + KS.enc(g.label));
+        num.setAttribute('data-source', ds);
+        num.setAttribute('data-field', val);
+        num.setAttribute('data-where', w.join('&'));
+      }
+      vs.append(num);
+      if (r && val === 'pct' && r.count != null) {
+        const s = document.createElement('small');
+        s.textContent = ' (' + r.count + ')';
+        vs.append(s);
+      }
+      const who = k ? KS.names[k] + ': ' : '';
+      let t = '';
+      if (!r) t = who + 'none';
+      else if (val === 'mean') t = who + 'average ' + KS.fmt(v, 'mean') + ' from ' + r.n + ' answers; ' + r.pct_top + '% gave 5';
+      else t = who + r.count + ' of ' + r.n + ' (' + r.pct + '%)';
+      bar.dataset.tip = t;
+      bar.append(track, vs);
+      bars.append(bar);
+    });
+    row.append(L, bars);
+    return row;
+  });
+  if (!out.length) { el.replaceChildren(KS.msg('empty')); return; }
+  el.replaceChildren(...out, tip);
+  el.onpointermove = (e) => {
+    const b = e.target.closest('.ks-bar');
+    if (!b) { tip.hidden = true; return; }
+    tip.textContent = b.dataset.tip;
+    tip.hidden = false;
+    const box = el.getBoundingClientRect();
+    let x = e.clientX - box.left + 12;
+    const y = e.clientY - box.top + 12;
+    if (x + 260 > box.width) x = Math.max(0, box.width - 260);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  };
+  el.onpointerleave = () => { tip.hidden = true; };
+});
+
+window.KS.quoteRows = (root, d) => {
+  const get = (n) => { const s = root.querySelector('[data-ctl="' + n + '"]'); return s ? s.value : 'all'; };
+  const q = get('question'), c = get('concert'), t = get('theme');
+  const p = dash.params();
+  return d.data.filter((r) => KS.inSeg(r, p) && (q === 'all' || r.question === q) && (c === 'all' || r.concert === c) && (t === 'all' || r.theme === t));
+};
+
+dash.draw('quotes', (tb) => {
+  const d = dash.data('quotes');
+  const td = (text, cls) => { const x = document.createElement('td'); if (cls) x.className = cls; x.textContent = text; return x; };
+  if (d.status === 'loading') { tb.replaceChildren(); return; }
+  if (d.status !== 'ok') {
+    const tr = document.createElement('tr');
+    const x = td(d.status === 'error' ? 'The comments couldn’t load.' : '—');
+    x.colSpan = 4;
+    tr.append(x);
+    tb.replaceChildren(tr);
+    return;
+  }
+  const root = tb.closest('.ks-quotes');
+  const rows = KS.quoteRows(root, d);
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.id;
+    const quote = td(r.quote, 'ks-q');
+    if (/[฀-๿]/.test(r.quote)) quote.lang = 'th';
+    tr.append(td(KS.names[r.concert] || r.concert, 'ks-nowrap'), td(KS.qnames[r.question] || r.question, 'ks-qcol'), td(r.theme || '—'), quote);
+    return tr;
+  }));
+  if (!rows.length) {
+    const tr = document.createElement('tr');
+    const x = td('No comments match these choices.');
+    x.colSpan = 4;
+    tr.append(x);
+    tb.replaceChildren(tr);
+  }
+});
+
+dash.draw('personas', (tb) => {
+  const d = dash.data('persona_matrix');
+  const td = (text, cls) => { const x = document.createElement('td'); if (cls) x.className = cls; x.textContent = text; return x; };
+  if (d.status === 'loading') { tb.replaceChildren(); return; }
+  if (d.status !== 'ok' || !Array.isArray(d.data)) {
+    const tr = document.createElement('tr');
+    const x = td(d.status === 'error' ? 'This table couldn’t load its data.' : '—');
+    x.colSpan = 7;
+    tr.append(x);
+    tb.replaceChildren(tr);
+    return;
+  }
+  const p = dash.params();
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = KS.enc(r.persona).replace(/,/g, '%2C') + ',' + r.concert;
+    tr.classList.toggle('ks-active', p.visit_seg === r.visit_seg && p.sings === r.sings && !p.age);
+    tr.tabIndex = 0;
+    tr.setAttribute('aria-label', 'Filter the page to ' + r.persona);
+    tr.append(td(r.persona), td(KS.names[r.concert] || r.concert, 'ks-nowrap'), td(String(r.n), 'ks-num'),
+      td(KS.fmt(r.overall, 'mean'), 'ks-num'), td(KS.fmt(r.singing, 'mean'), 'ks-num'),
+      td(KS.fmt(r.emotion, 'mean'), 'ks-num'), td(KS.fmt(r.venue, 'mean'), 'ks-num'));
+    const pick = () => dash.setParams({visit_seg: r.visit_seg, sings: r.sings, age: ''});
+    tr.onclick = pick;
+    tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    return tr;
+  }));
+});
+
+dash.draw('quotecount', (el) => {
+  const d = dash.data('quotes');
+  if (d.status !== 'ok') { el.textContent = ''; return; }
+  const n = KS.quoteRows(el.closest('.ks-quotes'), d).length;
+  el.textContent = n + (n === 1 ? ' comment' : ' comments');
+});
+</script>
+
+<script>
+document.querySelectorAll('.ks-quotes select').forEach((s) => {
+  s.addEventListener('change', () => { dash.draw('quotes'); dash.draw('quotecount'); });
+});
+document.querySelectorAll('[data-param]').forEach((s) => {
+  s.addEventListener('change', () => { dash.setParams({[s.dataset.param]: s.value}); });
+});
+document.querySelectorAll('[data-reset]').forEach((b) => {
+  b.addEventListener('click', () => { dash.setParams({visit_seg: '', sings: '', age: ''}); });
+});
+document.querySelectorAll('.ks-chip').forEach((b) => {
+  b.addEventListener('click', () => {
+    const p = dash.params();
+    const on = p.visit_seg === b.dataset.visit && p.sings === b.dataset.sings && !p.age;
+    dash.setParams(on ? {visit_seg: '', sings: '', age: ''} : {visit_seg: b.dataset.visit, sings: b.dataset.sings, age: ''});
+  });
+});
+dash.onData(() => {
+  const p = dash.params();
+  document.querySelectorAll('[data-param]').forEach((s) => { if (document.activeElement !== s) s.value = p[s.dataset.param] || ''; });
+  document.querySelectorAll('.ks-chip').forEach((b) => {
+    const on = p.visit_seg === b.dataset.visit && p.sings === b.dataset.sings && !p.age;
+    b.classList.toggle('ks-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const sz = dash.data('segment_size');
+  const rows = sz.status === 'ok' && Array.isArray(sz.data) ? sz.data : [];
+  document.querySelectorAll('[data-segwarn]').forEach((e) => { e.hidden = !rows.some((r) => r.n > 0 && r.n < 10); });
+  document.querySelectorAll('[data-segnone]').forEach((e) => { e.hidden = !rows.some((r) => r.n === 0); });
+});
+let ksPrev = null;
+window.addEventListener('beforeprint', () => {
+  const sels = [...document.querySelectorAll('.ks-quotes select')];
+  if (!ksPrev) ksPrev = sels.map((s) => s.value);
+  sels.forEach((s) => { s.value = 'all'; });
+  dash.draw('quotes'); dash.draw('quotecount');
+});
+window.addEventListener('afterprint', () => {
+  const sels = [...document.querySelectorAll('.ks-quotes select')];
+  if (ksPrev) sels.forEach((s, i) => { s.value = ksPrev[i] ?? 'all'; });
+  ksPrev = null;
+  dash.draw('quotes'); dash.draw('quotecount');
+});
+</script>
