@@ -28,7 +28,46 @@ main.ks{max-width:1200px;margin:0 auto;padding:32px 20px 64px}
 .dash-select{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:6px;padding:6px 8px;max-width:100%}
 .dash-skeleton{color:transparent!important;background:var(--cds-chart-grid);border-radius:4px}
 summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
-.ks-foot{max-width:1200px;margin:0 auto;padding:0 20px 32px}
+/* ---- phones (iPhone 13 mini is 375px wide) ---- */
+@media (max-width:600px){
+  :root{--cds-gap-xl:28px;--cds-pad-lg:14px;--cds-font-size-title:1.7rem;--cds-font-size-heading:1.2rem}
+  main.ks{padding:20px 12px 48px}
+  main.ks .ks-ctl>.ks-field,main.ks .ks-quotes .ks-ctl>select{flex:1 1 100%;max-width:100%;min-width:0}
+  main.ks .ks-field .dash-select{width:100%}
+  main.ks .ks-btn{align-self:auto}
+  main.ks .ks-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  main.ks .ks-tiles .ks-card{padding:12px}
+  main.ks .ks-tile .ks-big{font-size:1.6rem}
+  main.ks .ks-tile h3{font-size:var(--cds-font-size-caption)}
+  /* bar charts: label on its own line, bars full width */
+  main.ks .ks-row{grid-template-columns:1fr;gap:4px;padding:6px 0}
+  main.ks .ks-bar{grid-template-columns:1fr 5.5em}
+  /* tables become stacked cards, no inner scroll box */
+  main.ks .ks-tablewrap{max-height:none;overflow:visible;border:0;border-radius:0}
+  main.ks .ks-table thead{display:none}
+  main.ks .ks-table tbody tr{display:grid;border-bottom:1px solid var(--color-border-line);padding:10px 0}
+  main.ks .ks-table td{border:0;padding:0;min-width:0!important;max-width:none!important}
+  /* persona table */
+  main.ks .ks-matrix tbody tr{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;padding:10px 6px}
+  main.ks .ks-matrix td:nth-child(1){grid-column:1/-1;font-weight:var(--cds-font-weight-medium)}
+  main.ks .ks-matrix td:nth-child(2){grid-column:1/3;color:var(--color-fg-muted)}
+  main.ks .ks-matrix td:nth-child(3){grid-column:3/5;text-align:right;color:var(--color-fg-muted)}
+  main.ks .ks-matrix td:nth-child(3)::before{content:"People "}
+  main.ks .ks-matrix td:nth-child(n+4){font-size:var(--cds-font-size-body)}
+  main.ks .ks-matrix td:nth-child(n+4)::before{display:block;font-size:.75rem;color:var(--color-fg-muted)}
+  main.ks .ks-matrix td:nth-child(4)::before{content:"Overall"}
+  main.ks .ks-matrix td:nth-child(5)::before{content:"Singing"}
+  main.ks .ks-matrix td:nth-child(6)::before{content:"Story"}
+  main.ks .ks-matrix td:nth-child(7)::before{content:"Venue"}
+  main.ks .ks-matrix tbody tr.ks-active{box-shadow:inset 3px 0 0 var(--color-ok)}
+  main.ks .ks-matrix tbody tr.ks-active td:first-child{box-shadow:none}
+  /* comments table: the comment first, details underneath */
+  main.ks .ks-quotes tbody tr{display:flex;flex-wrap:wrap;gap:2px 0}
+  main.ks .ks-quotes td.ks-q{flex:1 1 100%;order:-1;margin-bottom:6px}
+  main.ks .ks-quotes td:not(.ks-q){color:var(--color-fg-muted);white-space:normal}
+  main.ks .ks-quotes td:not(.ks-q):not(:nth-last-child(2))::after{content:" · "}
+  main.ks .ks-quotes td[colspan]{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
